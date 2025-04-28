@@ -60,3 +60,4 @@ generated/prisma/
 
 # IntelliJ
 .idea
+/generated/
