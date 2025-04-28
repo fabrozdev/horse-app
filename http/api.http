@@ -1,0 +1,23 @@
+### get user by id
+GET {{url}}/api/user/123-123
+
+### sign-in
+POST {{url}}/api/auth/sign-in/
+Content-Type: application/json
+
+{
+    "firstName": "Fabrizzio",
+    "lastName": "Maya Lopez",
+    "email": "fabroz_@gmail.com",
+    "password": "VeryStrongPassword",
+    "profilePicture": "https://www.google.com"
+}
+
+### login
+POST {{url}}/api/auth/login/
+Content-Type: application/json
+
+{
+  "email": "fabroz_@gmail.com",
+  "password": "VeryStrongPassword"
+}
