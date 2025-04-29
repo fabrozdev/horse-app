@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../common/prisma/prisma.service';
-import { User } from '@prisma/client';
 import { CreateUserDto } from './dto/create-user.dto';
+import { User } from '@db';
 
 @Injectable()
 export class UserService {
@@ -25,7 +25,7 @@ export class UserService {
         city,
         country,
         profilePicture,
-        passwordHash: password,
+        password,
       },
     });
   }

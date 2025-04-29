@@ -1,6 +1,6 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { User } from '@prisma/client';
 import { UserService } from './user.service';
+import { User } from '@db';
 
 @Controller('user')
 export class UserController {

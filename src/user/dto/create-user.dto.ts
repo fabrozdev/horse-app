@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call*/
-
 import {
   IsString,
   IsOptional,
@@ -7,8 +5,10 @@ import {
   IsEnum,
   IsUrl,
   MinLength,
+  IsDefined,
+  IsUUID,
 } from 'class-validator';
-import { Role } from '@prisma/client';
+import { Role } from '@db';
 
 class CreateUserDto {
   @IsString()
@@ -22,7 +22,7 @@ class CreateUserDto {
 
   @IsString()
   @MinLength(6)
-  password: string; // We usually don't accept a passwordHash directly from user input
+  password: string;
 
   @IsOptional()
   @IsUrl()
@@ -43,5 +43,9 @@ class CreateUserDto {
   @IsOptional()
   @IsEnum(Role)
   role?: Role;
+
+  @IsUUID()
+  @IsDefined()
+  verificationToken: string;
 }
 export { CreateUserDto };
