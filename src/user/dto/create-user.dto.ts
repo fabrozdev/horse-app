@@ -10,7 +10,7 @@ import {
 } from 'class-validator';
 import { Role } from '@db';
 
-class CreateUserDto {
+class SignInDto {
   @IsString()
   firstName: string;
 
@@ -43,9 +43,11 @@ class CreateUserDto {
   @IsOptional()
   @IsEnum(Role)
   role?: Role;
+}
 
+class CreateUserDto extends SignInDto {
   @IsUUID()
   @IsDefined()
   verificationToken: string;
 }
-export { CreateUserDto };
+export { CreateUserDto, SignInDto };

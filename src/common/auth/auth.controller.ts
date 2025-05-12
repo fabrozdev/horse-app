@@ -5,28 +5,38 @@
 import {
   Body,
   Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
   Post,
+  Query,
   Req,
   Request,
   UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { CreateUserDto } from '../../user/dto/create-user.dto';
+import { SignInDto } from '../../user/dto/create-user.dto';
 import { Public } from './decorators/public.decorator';
+import { LocalAuthGuard } from './guards/local-auth.guard';
+import { User } from '@db';
 
-@Public()
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('sign-in')
-  async signIn(@Body() payload: CreateUserDto) {
-    return this.authService.register(payload);
+  @HttpCode(HttpStatus.CREATED)
+  async signIn(@Body() payload: SignInDto) {
+    return this.authService.signIn(payload);
   }
 
+  @Public()
+  @UseGuards(LocalAuthGuard)
   @Post('login')
-  login(@Request() req) {
+  @HttpCode(HttpStatus.OK)
+  login(@Request() req): Promise<User & { accessToken: string }> {
     return this.authService.login(req.user);
   }
 
@@ -38,9 +48,10 @@ export class AuthController {
     return { message: 'Logged out successfully' };
   }
 
+  @Public()
   @Post('refresh')
   async refreshTokens(@Body() body: { refreshToken: string }) {
-    return this.authService.refreshTokens(body.refreshToken);
+    return this.authService.refreshToken(body.refreshToken);
   }
 
   @Public()
@@ -55,9 +66,19 @@ export class AuthController {
     return this.authService.resetPassword(body.token, body.password);
   }
 
+  @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   @Post('me')
   getMe(@Request() req) {
     return req.user;
+  }
+
+  @Public()
+  @Get('verify-email')
+  @HttpCode(HttpStatus.OK)
+  async verifyEmail(
+    @Query('token') token: string,
+  ): Promise<User & { accessToken: string }> {
+    return await this.authService.verifyEmail(token);
   }
 }

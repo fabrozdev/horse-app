@@ -1,6 +1,11 @@
 ### get user by id
 GET {{url}}/api/user/123-123
 
+### me
+POST {{url}}/api/auth/me/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhYnJvei5kZXZAZ21haWwuY29tIiwic3ViIjoiNTA5NDE1MTUtYzdiMi00ZGEzLTlmZDEtZDViNmUxMDIxMWIwIiwiaWF0IjoxNzQ2MjMxNDU5LCJleHAiOjE3NDYyMzIzNTl9.-ODuylagTbFIiiWoUHYRn1UiXctE0OlI83GHSZz4fRI
+Content-Type: application/json
+
 ### sign-in
 POST {{url}}/api/auth/sign-in/
 Content-Type: application/json
@@ -8,7 +13,7 @@ Content-Type: application/json
 {
     "firstName": "Fabrizzio",
     "lastName": "Maya Lopez",
-    "email": "fabroz_@gmail.com",
+    "email": "fabroz.dev@gmail.com",
     "password": "VeryStrongPassword",
     "profilePicture": "https://www.google.com"
 }
@@ -18,6 +23,56 @@ POST {{url}}/api/auth/login/
 Content-Type: application/json
 
 {
-  "email": "fabroz_@gmail.com",
+  "email": "fabroz.dev@gmail.com",
   "password": "VeryStrongPassword"
 }
+
+### refresh
+POST {{url}}/api/auth/refresh/
+Content-Type: application/json
+
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhYnJvei5kZXZAZ21haWwuY29tIiwic3ViIjoiNTA5NDE1MTUtYzdiMi00ZGEzLTlmZDEtZDViNmUxMDIxMWIwIiwiaWF0IjoxNzQ3MDY5NDQ0LCJleHAiOjE3NDc2NzQyNDR9.C8YWbkckrSTCwrc5ZLPVnZZXfG5MEA1s_1yG4DKm3cs"
+}
+
+### forgot-password
+POST {{url}}/api/auth/forgot-password/
+Content-Type: application/json
+
+{
+  "email": "fabroz.dev@gmail.com"
+}
+
+### chat
+POST {{url}}/generate
+Content-Type: application/json
+
+{
+"prompt": "Tell me about horses",
+"model": "gemma3:1b"
+}
+
+### ollama
+POST http://localhost:11434/api/chat
+Content-Type: application/json
+
+{
+  "model": "gemma3:1b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "How do I take care of my horse?"
+    }
+  ]
+}
+
+### ollama
+POST http://localhost:11434/api/generate
+Content-Type: application/json
+
+{
+  "model": "gemma3:1b",
+  "prompt": "How do I take care of my horse?",
+  "stream": true
+}
+

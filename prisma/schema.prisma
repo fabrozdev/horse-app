@@ -38,6 +38,7 @@ model User {
   stables           Stable[]
   createdAt         DateTime          @default(now())
   likes             Like[]
+  chatSessions      ChatSession[]
 }
 
 model Horse {
@@ -135,6 +136,29 @@ model MarketplaceItem {
   imageUrl    String?
   category    MarketplaceCategory
   createdAt   DateTime            @default(now())
+}
+
+model ChatSession {
+  id        String    @id @default(uuid())
+  userId    String
+  title     String?
+  user      User      @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now())
+  messages  Message[]
+}
+
+model Message {
+  id            String      @id @default(uuid())
+  chatSession   ChatSession @relation(fields: [chatSessionId], references: [id])
+  chatSessionId String
+  sender        SenderType
+  content       String
+  createdAt     DateTime    @default(now())
+}
+
+enum SenderType {
+  USER
+  AI
 }
 
 enum Role {

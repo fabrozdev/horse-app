@@ -1,11 +1,16 @@
 /*eslint-disable @typescript-eslint/no-unsafe-assignment*/
 /*eslint-disable @typescript-eslint/no-unsafe-member-access*/
 
-import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../../user/user.service';
-import { CreateUserDto } from '../../user/dto/create-user.dto';
+import { SignInDto } from '../../user/dto/create-user.dto';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
@@ -41,13 +46,13 @@ export class AuthService {
     return null;
   }
 
-  async register(payload: CreateUserDto) {
+  async signIn(payload: SignInDto) {
     this.logger.log(
       `Attempting to register new user with email: ${payload.email}`,
     );
     const hash = await bcrypt.hash(payload.password, 10);
     const verificationToken = randomUUID();
-    await this.userService.create({
+    const user = await this.userService.create({
       ...payload,
       password: hash,
       verificationToken,
@@ -56,9 +61,12 @@ export class AuthService {
       payload.email,
       verificationToken,
     );
+
+    return user;
   }
 
-  async login(user: { email: User['email']; id: User['id'] }) {
+  async login(user: User): Promise<User & { accessToken: string }> {
+    this.logger.log(`Attempting login for user: ${user.email}`);
     const payload = { email: user.email, sub: user.id };
     const accessToken = this.jwtService.sign(payload, {
       secret: this.configService.get('JWT_SECRET'),
@@ -70,16 +78,12 @@ export class AuthService {
       expiresIn: '7d',
     });
 
-    // Store hashed refresh token in DB (secure)
-    await this.prisma.user.update({
+    const updatedUser = await this.prisma.user.update({
       where: { id: user.id },
       data: { refreshToken: await this.hashData(refreshToken) },
     });
 
-    return {
-      accessToken,
-      refreshToken,
-    };
+    return { ...updatedUser, accessToken, refreshToken: refreshToken };
   }
 
   async logout(userId: string) {
@@ -89,18 +93,30 @@ export class AuthService {
     });
   }
 
-  async refreshTokens(refreshToken: string) {
-    const payload = this.jwtService.verify(refreshToken, {
-      secret: this.configService.get('JWT_REFRESH_SECRET'),
-    });
+  async refreshToken(refreshToken: string) {
+    this.logger.log(`Attempting to refresh token`);
+
+    let payload: any;
+    try {
+      payload = this.jwtService.verify(refreshToken, {
+        secret: this.configService.get('JWT_REFRESH_SECRET'),
+      });
+    } catch (err) {
+      throw new ForbiddenException('Invalid or expired refresh token');
+    }
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });
-    if (!user || !user.refreshToken) throw new ForbiddenException();
+
+    if (!user || !user.refreshToken) {
+      throw new ForbiddenException('Access Denied');
+    }
 
     const isMatch = await bcrypt.compare(refreshToken, user.refreshToken);
-    if (!isMatch) throw new ForbiddenException();
+    if (!isMatch) {
+      throw new ForbiddenException('Refresh token does not match');
+    }
 
     return this.login(user);
   }
@@ -112,6 +128,7 @@ export class AuthService {
     const token = randomUUID();
     const expiry = new Date(Date.now() + 1000 * 60 * 60); // 1 hour
 
+    this.logger.log(`Setting reset email for user: ${user.id} - ${user.email}`);
     await this.prisma.user.update({
       where: { email },
       data: {
@@ -143,5 +160,31 @@ export class AuthService {
         resetTokenExpiry: null,
       },
     });
+  }
+
+  async verifyEmail(
+    token: User['verificationToken'],
+  ): Promise<User & { accessToken: string }> {
+    let user = await this.prisma.user.findFirst({
+      where: { verificationToken: token },
+    });
+
+    if (!user) throw new BadRequestException('Invalid token');
+
+    this.logger.log(`Verifying email for user: ${user.id} - ${user.email}`);
+
+    user = await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerified: true,
+        verificationToken: null,
+      },
+    });
+
+    this.logger.log(
+      `Successfully verified email for user: ${user.id} - ${user.email}`,
+    );
+
+    return await this.login(user);
   }
 }
