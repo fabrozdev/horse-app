@@ -157,8 +157,9 @@ model Message {
 }
 
 enum SenderType {
-  USER
-  AI
+  user
+  assistant
+  system
 }
 
 enum Role {

@@ -48,31 +48,14 @@ POST {{url}}/generate
 Content-Type: application/json
 
 {
-"prompt": "Tell me about horses",
-"model": "gemma3:1b"
+  "prompt": "Tell me about horses",
+  "model": "gemma3:1b"
 }
 
-### ollama
-POST http://localhost:11434/api/chat
+### chats
+GET {{url}}/api/chat/all
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhYnJvei5kZXZAZ21haWwuY29tIiwic3ViIjoiNTA5NDE1MTUtYzdiMi00ZGEzLTlmZDEtZDViNmUxMDIxMWIwIiwiaWF0IjoxNzQ3MTMwODUxLCJleHAiOjE3NDcxMzE3NTF9.k0WPTkJLcw6CNltQaN5s9np4xXLJqduDtEbrWNAk_Ws
 Content-Type: application/json
 
-{
-  "model": "gemma3:1b",
-  "messages": [
-    {
-      "role": "user",
-      "content": "How do I take care of my horse?"
-    }
-  ]
-}
-
-### ollama
-POST http://localhost:11434/api/generate
-Content-Type: application/json
-
-{
-  "model": "gemma3:1b",
-  "prompt": "How do I take care of my horse?",
-  "stream": true
-}
-
+### scraping
+GET {{url}}/api/scraper/

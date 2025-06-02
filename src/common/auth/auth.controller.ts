@@ -48,6 +48,7 @@ export class AuthController {
     return { message: 'Logged out successfully' };
   }
 
+  @HttpCode(HttpStatus.OK)
   @Public()
   @Post('refresh')
   async refreshTokens(@Body() body: { refreshToken: string }) {

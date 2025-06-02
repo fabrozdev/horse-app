@@ -68,6 +68,7 @@ export class AuthService {
   async login(user: User): Promise<User & { accessToken: string }> {
     this.logger.log(`Attempting login for user: ${user.email}`);
     const payload = { email: user.email, sub: user.id };
+
     const accessToken = this.jwtService.sign(payload, {
       secret: this.configService.get('JWT_SECRET'),
       expiresIn: '15m',
@@ -81,6 +82,11 @@ export class AuthService {
     const updatedUser = await this.prisma.user.update({
       where: { id: user.id },
       data: { refreshToken: await this.hashData(refreshToken) },
+    });
+    this.logger.log({
+      ...updatedUser,
+      accessToken,
+      refreshToken: refreshToken,
     });
 
     return { ...updatedUser, accessToken, refreshToken: refreshToken };
