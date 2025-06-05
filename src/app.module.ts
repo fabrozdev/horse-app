@@ -6,6 +6,8 @@ import { MailModule } from './common/mail/mail.module';
 import { ChatModule } from './chat/chat.module';
 import { LlmModule } from './llm/llm.module';
 import { ScraperModule } from './scraper/scraper.module';
+import { HorseService } from './horse/horse.service';
+import { HorseModule } from './horse/horse.module';
 
 @Module({
   imports: [
@@ -16,8 +18,9 @@ import { ScraperModule } from './scraper/scraper.module';
     ChatModule,
     LlmModule,
     ScraperModule,
+    HorseModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [HorseService],
 })
 export class AppModule {}
