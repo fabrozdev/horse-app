@@ -10,10 +10,16 @@ import {
 } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { CreateMessageDto } from './dto/chat.dto';
+import { StreamChatDto, StreamFunctionType } from '../llm/dto/llm.dto';
+import { LlmService } from '../llm/llm.service';
+import { Public } from '../common/auth/decorators/public.decorator';
 
 @Controller('chat')
 export class ChatController {
-  constructor(private readonly chatService: ChatService) {}
+  constructor(
+    private readonly chatService: ChatService,
+    private readonly llmService: LlmService,
+  ) {}
   @Post('session')
   async createSession(@Request() req, @Body('title') title: string) {
     return this.chatService.createSession(req.user.id, title);
@@ -34,5 +40,12 @@ export class ChatController {
   @HttpCode(HttpStatus.OK)
   async getChats(@Request() req) {
     return this.chatService.getChatSessionsByUserId(req.user.id);
+  }
+
+  @Public()
+  @Post('generate')
+  @HttpCode(HttpStatus.OK)
+  async generate(@Body() payload: StreamChatDto & StreamFunctionType) {
+    return this.llmService.stream(payload);
   }
 }

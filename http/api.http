@@ -1,3 +1,5 @@
+token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhYnJvei5kZXZAZ21haWwuY29tIiwic3ViIjoiZWNjYTg5OGYtODIxMC00MTkyLTk0NjctMWViNWVlNDUwYTY5IiwiaWF0IjoxNzU0NzQ4NzYwLCJleHAiOjE3NTQ3NDk2NjB9.fpxhGtE2fXcLj6OEeZpxgNH0b143rOSPPn5hJPM7Fws
+
 ### get user by id
 GET {{url}}/api/user/123-123
 
@@ -44,17 +46,22 @@ Content-Type: application/json
 }
 
 ### chat
-POST {{url}}/generate
+POST {{url}}/api/chat/generate/
 Content-Type: application/json
 
 {
-  "prompt": "Tell me about horses",
-  "model": "gemma3:1b"
+  "prompt": "Tell me something about horses",
+  "model": "qwen3:0.6b"
 }
 
 ### chats
 GET {{url}}/api/chat/all
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhYnJvei5kZXZAZ21haWwuY29tIiwic3ViIjoiNTA5NDE1MTUtYzdiMi00ZGEzLTlmZDEtZDViNmUxMDIxMWIwIiwiaWF0IjoxNzQ3MTMwODUxLCJleHAiOjE3NDcxMzE3NTF9.k0WPTkJLcw6CNltQaN5s9np4xXLJqduDtEbrWNAk_Ws
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### chat
+GET {{url}}/api/chat/all
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 ### scraping

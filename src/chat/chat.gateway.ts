@@ -42,12 +42,13 @@ export class ChatGateway {
   @SubscribeMessage('chat')
   async handleChat(
     @MessageBody()
-    data: { prompt: string; chatSessionId: string; model?: string },
+    data: { prompt: string; chatSessionId: string; model?: Model },
     @ConnectedSocket() client: Socket,
   ) {
-    await this.llmService.streamChat({
+    await this.llmService.stream({
       prompt: data.prompt,
       chatSessionId: data.chatSessionId,
+      model: data.model,
       onChunk: (chunk) => client.emit('chunk', chunk),
       onDone: () => client.emit('done'),
       onError: (err) => client.emit('error', err),

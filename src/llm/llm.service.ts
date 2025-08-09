@@ -6,11 +6,19 @@ import { SenderType } from '@db';
 import { SYSTEM_PROMPT } from './config/system-prompt';
 import { CLASSIFIER_PROMPT } from './config/classifier-prompt';
 import { buildSystemPrompt } from './helpers/llm.helper';
+import { ChatOllama } from '@langchain/ollama';
+import {
+  AIMessage,
+  BaseMessage,
+  HumanMessage,
+  SystemMessage,
+} from '@langchain/core/messages';
 
 @Injectable()
 export class LlmService {
   private readonly URL_GENERATE?: string;
   private readonly URL_CHAT?: string;
+  private readonly BASE_URL?: string;
   private readonly logger = new Logger(LlmService.name);
   constructor(
     private readonly configService: ConfigService,
@@ -19,6 +27,7 @@ export class LlmService {
     this.URL_GENERATE = this.configService.get<string>(
       'LOCAL_LLM_URL_GENERATE',
     );
+    this.BASE_URL = this.configService.get<string>('LOCAL_LLM_BASE_URL');
     this.URL_CHAT = this.configService.get<string>('LOCAL_LLM_URL_CHAT');
   }
 
@@ -229,35 +238,92 @@ export class LlmService {
     }
   }
 
+  async stream(payload: StreamChatDto & StreamFunctionType): Promise<void> {
+    const { model, prompt, chatSessionId, onError, onDone, onChunk } = payload;
+
+    if (!this.BASE_URL) {
+      const msg = 'Missing url for Ollama';
+      this.logger.error(msg);
+      onError?.(msg);
+      return;
+    }
+
+    const isHorseRelated = await this.classify(prompt);
+
+    if (!isHorseRelated) {
+      onChunk('Sorry, I only help with horse-related topics.');
+      return;
+    }
+
+    try {
+      const chat = new ChatOllama({
+        baseUrl: this.BASE_URL,
+        model: model,
+      });
+
+      const stream = await chat.stream([
+        new SystemMessage(SYSTEM_PROMPT),
+        new HumanMessage(prompt),
+      ]);
+
+      let fullContent = '';
+
+      for await (const chunk of stream) {
+        try {
+          const content = chunk.content;
+
+          if (content) {
+            fullContent += content as string;
+
+            if (onChunk) {
+              onChunk(content as string);
+            }
+          }
+        } catch (chunkError) {
+          if (onError) {
+            onError(chunkError);
+          }
+        }
+      }
+
+      if (onDone) {
+        await onDone(fullContent);
+      }
+    } catch (err) {
+      const msg = 'Error during API fetch';
+      this.logger.error(msg, err);
+      onError?.(msg);
+    }
+  }
+
   async classify(prompt: string, history?: LLmPayload[]): Promise<boolean> {
-    if (!this.URL_CHAT) {
-      this.logger.error('Missing url for Ollama');
+    if (!this.BASE_URL) {
+      this.logger.error('Missing BASE_URL for Ollama');
       return false;
     }
+
     try {
-      const messages: LLmPayload[] = [];
+      const chat = new ChatOllama({
+        baseUrl: this.BASE_URL,
+        model: Model.QWEN3_06b,
+        temperature: 0,
+      });
+
+      // Convert history to LangChain messages
+      const messages = this.buildMessageHistory(history);
+
+      // Add system prompt
       const systemPrompt = buildSystemPrompt(CLASSIFIER_PROMPT);
-      messages.push(systemPrompt);
-      if (history) messages.push(...history);
-      messages.push({
-        role: SenderType.user,
-        content: prompt,
-      });
+      messages.unshift(new SystemMessage(systemPrompt.content));
 
-      const res = await fetch(this.URL_CHAT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: Model.QWEN3_06b,
-          messages,
-          stream: false,
-        }),
-      });
+      // Add current user message
+      messages.push(new HumanMessage(prompt));
 
-      const json = await res.json();
-      this.logger.debug(`Classifier with thinking: ${json.message?.content}`);
+      const response = await chat.invoke(messages);
+      const content = response?.content as string;
+      this.logger.debug(`Classifier with thinking: ${content}`);
 
-      const result = json.message?.content
+      const result = content
         ?.replace(/<THINK>[\s\S]*?<\/THINK>/gi, '')
         .trim()
         .toUpperCase();
@@ -267,5 +333,24 @@ export class LlmService {
       this.logger.error('Classification request failed', error);
       return false;
     }
+  }
+
+  private buildMessageHistory(history?: LLmPayload[]): BaseMessage[] {
+    if (!history || history.length === 0) {
+      return [];
+    }
+
+    return history.map((msg) => {
+      switch (msg.role) {
+        case SenderType.user:
+          return new HumanMessage(msg.content);
+        case SenderType.assistant:
+          return new AIMessage(msg.content);
+        case SenderType.system:
+          return new SystemMessage(msg.content);
+        default:
+          return new HumanMessage(msg.content);
+      }
+    });
   }
 }

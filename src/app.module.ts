@@ -8,6 +8,7 @@ import { LlmModule } from './llm/llm.module';
 import { ScraperModule } from './scraper/scraper.module';
 import { HorseService } from './horse/horse.service';
 import { HorseModule } from './horse/horse.module';
+import { S3Module } from './s3/s3.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { HorseModule } from './horse/horse.module';
     LlmModule,
     ScraperModule,
     HorseModule,
+    S3Module,
   ],
   controllers: [],
   providers: [HorseService],
