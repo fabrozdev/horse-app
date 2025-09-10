@@ -1,11 +1,9 @@
-token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhYnJvei5kZXZAZ21haWwuY29tIiwic3ViIjoiZWNjYTg5OGYtODIxMC00MTkyLTk0NjctMWViNWVlNDUwYTY5IiwiaWF0IjoxNzU0NzQ4NzYwLCJleHAiOjE3NTQ3NDk2NjB9.fpxhGtE2fXcLj6OEeZpxgNH0b143rOSPPn5hJPM7Fws
-
 ### get user by id
 GET {{url}}/api/user/123-123
 
 ### me
 POST {{url}}/api/auth/me/
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImZhYnJvei5kZXZAZ21haWwuY29tIiwic3ViIjoiNTA5NDE1MTUtYzdiMi00ZGEzLTlmZDEtZDViNmUxMDIxMWIwIiwiaWF0IjoxNzQ2MjMxNDU5LCJleHAiOjE3NDYyMzIzNTl9.-ODuylagTbFIiiWoUHYRn1UiXctE0OlI83GHSZz4fRI
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 ### sign-in
